@@ -17,7 +17,11 @@ type JobProfitabilityRow = {
   marginPct: number | null;
 };
 
-function marginBadgeClasses(marginPct: number | null): string {
+function marginBadgeClasses(marginPct: number | null, grossProfit: number): string {
+  // A $0-invoice warranty/callback job has no margin % (division by zero) but
+  // can still be a real loss once labor and parts are counted -- flag those
+  // red rather than showing a neutral "no data" badge.
+  if (grossProfit < 0) return "bg-destructive/10 text-destructive";
   if (marginPct === null) return "bg-muted text-muted-foreground";
   if (marginPct < 20) return "bg-destructive/10 text-destructive";
   if (marginPct < 40) return "bg-warning/10 text-warning";
@@ -126,7 +130,7 @@ export function JobsProfitabilityTable({
             <span
               className={cn(
                 "rounded-full px-2 py-1 text-xs font-medium",
-                marginBadgeClasses(job.marginPct),
+                marginBadgeClasses(job.marginPct, job.grossProfit),
               )}
             >
               {job.marginPct !== null ? `${job.marginPct.toFixed(0)}%` : "-"}
